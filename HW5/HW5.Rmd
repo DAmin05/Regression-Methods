@@ -1,0 +1,54 @@
+---
+title: "<center>HW05</center>"
+author: "<center>Dev Amin</center>"
+date: "<center>2025-06-22</center>"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(faraway)
+library(olsrr)
+library(car)
+
+p3_1 <- read.csv("B1.csv")
+
+lmod <- lm(y ~ x2 + x7 + x8 , data = p3_1)
+```
+
+
+### a. Summary and Anova Statments
+```{r}
+summary(lmod)
+anova(lmod)
+```
+
+### b. QQ Plot
+```{r}
+qqnorm(residuals(lmod) , ylab = "Residuals" , main = "Q-Q plot")
+qqline(residuals(lmod))
+```
+
+### c. Residual Plot vs. Regressor
+```{r}
+plot(p3_1$x2 , residuals(lmod) , xlab = "x2" , ylab = "Residuals" , main = "Residuals vs x2")
+abline(h = 0)
+
+plot(p3_1$x7 , residuals(lmod) , xlab = "x7" , ylab = "Residuals" , main = "Residuals vs x7")
+abline(h = 0)
+
+plot(p3_1$x8 , residuals(lmod) , xlab = "x8" , ylab = "Residuals" , main = "Residuals vs x8")
+abline(h = 0)
+```
+
+##### The residual plots for x2, x7, and x8 mostly show a random spread around zero, which is a good sign that the variables are fairly well specified in the model. Still, there are slight patterns—especially with x2 and x8—that hint at a possible nonlinear relationship. This suggests that the current model might not fully capture how these variables relate to the outcome. It could be worth trying to add squared terms for x2 and x8 to see if that helps the model fit the data better.
+
+
+
+
+
+
+

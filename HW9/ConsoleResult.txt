@@ -1,0 +1,325 @@
+> #HW09_HW10.R\
+> #For this HW problem you only need to submit \
+> #a. Your text output showing successful execution of the program\
+> #   below and any graphs that are generated. \
+> #b. A short paragraph summarizing your results from the Lasso regression.\
+> \
+> #Use the code below to perform Ridge and LASSO regressions on the \
+> #first 40 predictors in the meatspec dataset. \
+> #Use the glmnet package. You do not need to build training and test \
+> #data sets for this exercise.\
+> #Use 10-fold Cross Validation to pick the optimal lambdas.\
+> \
+> library(faraway)\
+> library(glmnet)\
+> \
+> #save graphics output in pdf - saves graph(s) in working directory\
+> pdf(file="/Users/devamin/Desktop/R/Regression Methods/HW9/HW9.pdf")\
+> \
+> #the dataset meatspec is found in the faraway package\
+> data(meatspec,package="faraway")  \
+> meatspec=meatspec[,-(41:100)]  #work with the first 40 predictors in meatspec\
+> attach(meatspec)\
+The following objects are masked from meatspec (pos = 3):\
+\
+    fat, V1, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V2, V20, V21, V22, V23, V24, V25, V26, V27,\
+    V28, V29, V3, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V4, V40, V5, V6, V7, V8, V9\
+\
+The following objects are masked from meatspec (pos = 4):\
+\
+    fat, V1, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V2, V20, V21, V22, V23, V24, V25, V26, V27,\
+    V28, V29, V3, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V4, V40, V5, V6, V7, V8, V9\
+\
+The following objects are masked from meatspec (pos = 5):\
+\
+    fat, V1, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V2, V20, V21, V22, V23, V24, V25, V26, V27,\
+    V28, V29, V3, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V4, V40, V5, V6, V7, V8, V9\
+\
+The following objects are masked from meatspec (pos = 6):\
+\
+    fat, V1, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V2, V20, V21, V22, V23, V24, V25, V26, V27,\
+    V28, V29, V3, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V4, V40, V5, V6, V7, V8, V9\
+\
+The following object is masked from package:faraway:\
+\
+    fat\
+\
+> \
+> set.seed(15342)\
+> \
+> # Getting the independent variables\
+> x_var <- as.matrix(meatspec[,(1:40)]) #includes the 40 variables V1 \'96 V40\
+> print(head(x_var,1L))\
+       V1      V2      V3      V4      V5      V6      V7      V8      V9     V10     V11     V12     V13     V14\
+1 2.61776 2.61814 2.61859 2.61912 2.61981 2.62071 2.62186 2.62334 2.62511 2.62722 2.62964 2.63245 2.63565 2.63933\
+      V15     V16    V17     V18     V19     V20     V21     V22     V23     V24     V25     V26     V27     V28     V29\
+1 2.64353 2.64825 2.6535 2.65937 2.66585 2.67281 2.68008 2.68733 2.69427 2.70073 2.70684 2.71281 2.71914 2.72628 2.73462\
+      V30     V31     V32     V33    V34     V35     V36     V37     V38     V39     V40\
+1 2.74416 2.75466 2.76568 2.77679 2.7879 2.79949 2.81225 2.82706 2.84356 2.86106 2.87857\
+>  \
+> # Getting the dependent variable\
+> y_var <- meatspec$fat\
+> \
+> #continue with program to perform Ridge and LASSO.\
+> # Using glmnet function to build the ridge regression in r\
+> fit <- glmnet(x_var, y_var, alpha = 0)\
+> # Checking the model\
+> summary(fit)\
+          Length Class     Mode   \
+a0         100   -none-    numeric\
+beta      4000   dgCMatrix S4     \
+df         100   -none-    numeric\
+dim          2   -none-    numeric\
+lambda     100   -none-    numeric\
+dev.ratio  100   -none-    numeric\
+nulldev      1   -none-    numeric\
+npasses      1   -none-    numeric\
+jerr         1   -none-    numeric\
+offset       1   -none-    logical\
+call         4   -none-    call   \
+nobs         1   -none-    numeric\
+> \
+> # Using cross validation glmnet\
+> ridge_cv <- cv.glmnet(x_var, y_var, alpha = 0) #default number of folds for CV is 10\
+> # Best lambda value\
+> plot(ridge_cv)\
+> (best_lambda <- ridge_cv$lambda.min)\
+[1] 0.6569831\
+> \
+> best_fit <- ridge_cv$glmnet.fit\
+> print(head(best_fit,1L))\
+$a0\
+         s0          s1          s2          s3          s4          s5          s6          s7          s8          s9 \
+18.14232558 15.59404893 15.36719387 15.12186712 14.85726846 14.57232096 14.26596590 13.93717946 13.58499155 13.20850690 \
+        s10         s11         s12         s13         s14         s15         s16         s17         s18         s19 \
+12.80692824 12.37958105 11.92593984 11.44565490 10.93857914 10.40479392  9.84463286  9.25870257  8.64789916  8.01341930 \
+        s20         s21         s22         s23         s24         s25         s26         s27         s28         s29 \
+ 7.35676503  6.66658550  5.97009721  5.25799179  4.53303960  3.79826052  3.05687367  2.31224519  1.55825753  0.81486528 \
+        s30         s31         s32         s33         s34         s35         s36         s37         s38         s39 \
+ 0.07836472 -0.64776262 -1.36011395 -2.05543153 -2.73065736 -3.38298925 -4.00993841 -4.60938689 -5.17963856 -5.71944929 \
+        s40         s41         s42         s43         s44         s45         s46         s47         s48         s49 \
+-6.22801418 -6.70489092 -7.14985908 -7.56275599 -7.94336203 -8.29138871 -8.60655260 -8.88866376 -9.13761320 -9.32253629 \
+        s50         s51         s52         s53         s54         s55         s56         s57         s58         s59 \
+-9.50076225 -9.65124538 -9.74349649 -9.82289403 -9.86483186 -9.86402483 -9.84256301 -9.77334034 -9.67937827 -9.54261798 \
+        s60         s61         s62         s63         s64         s65         s66         s67         s68         s69 \
+-9.37678280 -9.16885502 -8.93413506 -8.64864946 -8.34411149 -7.98229086 -7.61039377 -7.23289344 -6.89180815 -6.47409155 \
+        s70         s71         s72         s73         s74         s75         s76         s77         s78         s79 \
+-5.68268608 -5.19137770 -4.40800590 -3.73024549 -2.90252777 -2.09305346 -1.22045565 -0.31034795  0.67464925  1.64300565 \
+        s80         s81         s82         s83         s84         s85         s86         s87         s88         s89 \
+ 2.70895430  3.76638725  4.86528611  5.97921393  7.13205584  8.29015976  9.43897505 10.61598556 11.75749499 12.91419978 \
+        s90         s91         s92         s93         s94         s95         s96         s97         s98         s99 \
+14.01677499 15.07918678 16.08344517 16.99102926 18.80843096 19.77291876 21.06746196 21.95330182 22.77483567 23.66512652 \
+\
+> \
+> # Rebuilding the model with best lambda value\
+> best_ridge <- glmnet(x_var, y_var, alpha = 0, lambda =  best_lambda)\
+> print(coef(best_ridge))     #obtain the Ridge Regression coefficients at the lambda=CV best lambda \
+41 x 1 sparse Matrix of class "dgCMatrix"\
+                    s0\
+(Intercept) 23.0895836\
+V1          -5.2805169\
+V2          -5.6426282\
+V3          -5.9409446\
+V4          -6.1797333\
+V5          -6.3565806\
+V6          -6.4689769\
+V7          -6.5172837\
+V8          -6.5045757\
+V9          -6.4396770\
+V10         -6.3222691\
+V11         -6.1664483\
+V12         -5.9706421\
+V13         -5.7279823\
+V14         -5.4297101\
+V15         -5.0740939\
+V16         -4.6652686\
+V17         -4.2111199\
+V18         -3.7042889\
+V19         -3.1430713\
+V20         -2.5408371\
+V21         -1.9236475\
+V22         -1.3413647\
+V23         -0.8424746\
+V24         -0.4461206\
+V25         -0.1302501\
+V26          0.1665451\
+V27          0.5496785\
+V28          1.1290014\
+V29          1.9617047\
+V30          3.0550707\
+V31          4.3432335\
+V32          5.7153868\
+V33          7.0564330\
+V34          8.2950579\
+V35          9.4290468\
+V36         10.5101376\
+V37         11.5734138\
+V38         12.5653235\
+V39         13.3651732\
+V40         13.8259171\
+> plot(best_fit, xvar = "lambda", label = TRUE)\
+> \
+> #repeat similar code but use alpha=1 for LASSO regression\
+> \
+> # Using glmnet function to build the lasso regression in r\
+> fit <- glmnet(x_var, y_var, alpha = 1)\
+> # Checking the model\
+> summary(fit)\
+          Length Class     Mode   \
+a0          60   -none-    numeric\
+beta      2400   dgCMatrix S4     \
+df          60   -none-    numeric\
+dim          2   -none-    numeric\
+lambda      60   -none-    numeric\
+dev.ratio   60   -none-    numeric\
+nulldev      1   -none-    numeric\
+npasses      1   -none-    numeric\
+jerr         1   -none-    numeric\
+offset       1   -none-    logical\
+call         4   -none-    call   \
+nobs         1   -none-    numeric\
+> \
+> # Using cross validation glmnet\
+> lasso_cv <- cv.glmnet(x_var, y_var, alpha = 1)   #default number of folds for CV is 10\
+> # Best lambda value\
+> plot(lasso_cv)\
+> (best_lambda <- lasso_cv$lambda.min)\
+[1] 0.02714662\
+> best_fit <- lasso_cv$glmnet.fit\
+> best_fit\
+\
+Call:  glmnet(x = x_var, y = y_var, alpha = 1) \
+\
+   Df  %Dev Lambda\
+1   0  0.00 6.5700\
+2   1  4.54 5.9860\
+3   1  8.30 5.4540\
+4   1 11.43 4.9700\
+5   1 14.02 4.5280\
+6   1 16.18 4.1260\
+7   1 17.97 3.7590\
+8   1 19.45 3.4260\
+9   1 20.69 3.1210\
+10  1 21.71 2.8440\
+11  1 22.56 2.5910\
+12  1 23.27 2.3610\
+13  1 23.85 2.1510\
+14  1 24.34 1.9600\
+15  1 24.74 1.7860\
+16  1 25.08 1.6270\
+17  1 25.36 1.4830\
+18  1 25.59 1.3510\
+19  1 25.78 1.2310\
+20  1 25.94 1.1220\
+21  1 26.07 1.0220\
+22  1 26.18 0.9313\
+23  3 34.29 0.8485\
+24  4 42.96 0.7731\
+25  4 50.20 0.7045\
+26  3 56.25 0.6419\
+27  3 61.23 0.5849\
+28  3 65.37 0.5329\
+29  4 68.80 0.4856\
+30  4 71.66 0.4424\
+31  4 74.04 0.4031\
+32  4 76.01 0.3673\
+33  4 77.65 0.3347\
+34  5 79.05 0.3049\
+35  5 80.28 0.2779\
+36  4 81.24 0.2532\
+37  4 82.03 0.2307\
+38  5 82.68 0.2102\
+39  5 83.22 0.1915\
+40  5 83.68 0.1745\
+41  5 84.13 0.1590\
+42  6 84.52 0.1449\
+43  5 84.80 0.1320\
+44  6 85.02 0.1203\
+45  7 85.20 0.1096\
+46  7 85.37 0.0999\
+47  7 85.58 0.0910\
+48  7 85.78 0.0829\
+49  9 85.84 0.0755\
+50  8 85.98 0.0688\
+51  8 86.04 0.0627\
+52  8 86.25 0.0571\
+53  8 86.48 0.0521\
+54  9 86.50 0.0474\
+55 10 86.55 0.0432\
+56  9 87.03 0.0394\
+57 10 87.04 0.0359\
+58 11 87.06 0.0327\
+59  9 87.35 0.0298\
+60 10 87.35 0.0272\
+> \
+> # Rebuilding the model with best lambda value\
+> best_lasso <- glmnet(x_var, y_var, alpha = 1, lambda = best_lambda)\
+> sum(coef(best_lasso) != 0)\
+[1] 12\
+> coef(best_lasso)               #obtain the LASSO coefficients at the lambda=CV best lambda  \
+41 x 1 sparse Matrix of class "dgCMatrix"\
+                    s0\
+(Intercept)  26.735536\
+V1            .       \
+V2            .       \
+V3            .       \
+V4            .       \
+V5            .       \
+V6            .       \
+V7            .       \
+V8            .       \
+V9            .       \
+V10           .       \
+V11           .       \
+V12           .       \
+V13         -28.244247\
+V14         -32.473237\
+V15         -27.578083\
+V16         -22.198169\
+V17         -17.748527\
+V18         -11.730023\
+V19          -4.761932\
+V20           .       \
+V21           .       \
+V22           .       \
+V23           .       \
+V24           .       \
+V25           .       \
+V26           .       \
+V27           .       \
+V28           .       \
+V29           .       \
+V30           .       \
+V31           .       \
+V32           .       \
+V33           .       \
+V34           .       \
+V35           .       \
+V36          36.410817\
+V37          52.101900\
+V38          36.773417\
+V39           7.039444\
+V40           .       \
+> #note the selected variables tend to be grouped. Is choice consistent with filter grouping?\
+> \
+> lmod <- lm(fat ~ ., meatspec)  #obtain coefficents of OLS model\
+> print(coef(lmod))\
+  (Intercept)            V1            V2            V3            V4            V5            V6            V7 \
+    10.252762   1043.304066  -6435.125682  -7482.372268  47157.415423 -59792.538867  42784.802583 -31856.293974 \
+           V8            V9           V10           V11           V12           V13           V14           V15 \
+ 20346.030785  -6934.420065  -1956.787347 -18522.816703  53836.410772 -48762.773183  45567.837112 -44764.784025 \
+          V16           V17           V18           V19           V20           V21           V22           V23 \
+ 18904.255011  -3988.384623 -13558.571103  43963.063149 -52911.040438  15598.790041  33758.233201 -35309.502970 \
+          V24           V25           V26           V27           V28           V29           V30           V31 \
+     2.834163   8405.597987   3551.187978   3466.021682  -2409.808570 -23589.793732  57187.097716 -84730.581679 \
+          V32           V33           V34           V35           V36           V37           V38           V39 \
+ 88787.169080 -64119.560314  25805.104808  -1920.716879  -3331.126623   2699.275345  -4411.661529   8795.010138 \
+          V40 \
+ -4869.915800 \
+> plot(best_fit, xvar = "lambda", label = TRUE)\
+> \
+> ##-------------------------------##\
+> dev.off() \
+null device \
+          1 \
+> }

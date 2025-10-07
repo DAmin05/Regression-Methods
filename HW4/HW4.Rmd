@@ -1,0 +1,70 @@
+---
+title: "<center>HW4</center>"
+author: "<center>Dev Amin</center>"
+date: "<center>2025-06-15</center>"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+### Part a.
+```{r}
+library(ggplot2)
+library(dplyr)
+
+B5 <- read.csv("B5.csv")
+
+model <- lm(y ~ x6 + x7 , data = B5)
+summary(model)
+```
+
+
+### Part b.
+##### From the summary of the model, we know R^2 is 0.6996 and adjusted R^2 is 0.6746
+
+### Part c. 
+##### The t-tests show that both total solvent, x6, and hydrogen consumption ,x7, significantly contribute to the regression model. x6 has a p-value of 5.66e-07, indicating a very strong effect on CO2 production, while x7 has a p-value of 0.0341, showing a statistically significant but smaller contribution.
+
+### Part d.
+```{r}
+#using model from the part a
+confint(model , level = 0.95)
+```
+
+
+### Part e.
+```{r}
+model2 <- lm(y ~ x6 , data = B5)
+summary(model2)
+```
+
+##### The simple linear regression model that only used x6 (total solvent) for the predictor was statistically significant (43.77; p=6.24e-07), which is very low and thus provides strong evidence against the null hypothesis. The model accounts for about 63.65% of the variation of CO2 production (R2 = 0.6365), with an adjusted R2 of 0.6219. Although x6 alone is a strong predictor, the adjusted R2 statistic is a little bit smaller than the multiple regression model from part (a), meaning it is appropriate to conclude x7 (hydrogen consumption) provides better modeling capacity. Therefore, while the x6 only model provides a good model, the two-variable model is, in general, a better unsatisfactory model overall.
+
+### Part f.
+```{r}
+#using model2 from part e
+confint(model2 , level=0.95)
+```
+
+##### The 95% confidence interval for B6 based on the model from part e (with only x6) is (0.01336, 0.02543) and has length 0.01207. In contrast, the confidence interval for B6 based on the model from part d (with both x6 and x7) was (0.01285, 0.02419), with a slightly shorter length of 0.01134. This indicates that including x7 in the model decreases the uncertainty in estimating B6 suggesting that x7 adds additional explanatory power and improves the model's precision .
+
+### Part g.
+```{r}
+#part a
+rse_a <- 9.924
+msres_a <- rse_a * rse_a
+
+#part e
+rse_e <- 10.7
+msres_e <- rse_e * rse_e
+
+cat("MSR from part a: " , msres_a)
+cat("MSR from part e: " , msres_e)
+```
+
+##### When x7 was removed from the model, MSRes increased from 98.49 to 114.49. This means the model became less accurate in predicting CO2 production. The increase in residual variation suggests that x7 contributes meaningfully to explaining the outcome and helps reduce error in the model. Thus, including x7 improves the model’s fit.
+
+
+

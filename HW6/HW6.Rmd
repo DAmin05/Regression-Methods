@@ -1,0 +1,61 @@
+---
+title: "HW6"
+author: "Dev Amin"
+date: "2025-06-22"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(faraway)
+library(olsrr)
+library(car)
+library(QuantPsyc)
+
+p3_1 <- read.csv("B1.csv")
+
+lmod <- lm(y ~ x2 + x7 + x8 , data = p3_1)
+```
+
+### a. Partial Regression Plots
+```{r}
+avPlots(lmod, terms = ~ x2 + x7 + x8)
+```
+
+### b. lm.beta()
+```{r}
+lm.beta(lmod)
+```
+
+### c. 95% C.I.
+```{r}
+y_sd <- sd(p3_1$y)
+x2_sd <- sd(p3_1$x2)
+x7_sd <- sd(p3_1$x7)
+x8_sd <- sd(p3_1$x8)
+
+ci <- confint(lmod)[c("x2", "x7", "x8"), ]
+
+ci_std <- ci
+ci_std["x2", ] <- ci["x2", ] * (x2_sd / y_sd)
+ci_std["x7", ] <- ci["x7", ] * (x7_sd / y_sd)
+ci_std["x8", ] <- ci["x8", ] * (x8_sd / y_sd)
+
+print(ci_std)
+```
+
+### d. individual studentized residuals and the individual R-student residuals 
+```{r}
+library(olsrr)
+
+ols_plot_resid_stand(lmod)$data
+
+ols_plot_resid_stud(lmod)$data
+```
+
+
+
+

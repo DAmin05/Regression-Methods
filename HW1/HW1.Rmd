@@ -1,0 +1,81 @@
+---
+title: "<center>HW1</center>"
+author: "<center>Dev Amin</center>"
+date: "<center>2025-06-04</center>"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+### Loading Data and Libraries
+```{r}
+library(ggplot2)
+
+dataset <- read.csv('p2_18.csv')
+
+head(dataset)
+```
+
+
+### A. Simple Linear Regression Model
+```{r}
+ggplot(dataset, aes(x = amount, y = ret_impress)) + geom_point() + geom_smooth(method = "lm" , se=FALSE) + labs(title = "Returned Impressions vs. Amount Spent" , x = "Amount Spent" , y = "Returned Impressions")
+
+model <- lm(ret_impress ~ amount , data = dataset)
+summary(model)
+```
+
+
+### B. Significant Relationship
+
+##### It is clear that the dollars spent in advertising has a relationship with the number of returned impressions. The regression output states that the slope is positive, specifically 0.363, meaning for every dollar a company spends on advertising, the company can expect 0.363 more returned impressions. The positive relationship is also visually represented in the scatterplot showing a positive slope of the fitted regression line. The R-squared indicates that approximately 42.4% of the variation in the number of returned impressions can be predictionicted from the investment in dollar amounts in advertising, which indicates a moderately strong relationship.
+
+### C. 95% confidence and predictioniction Band
+```{r}
+data_new <- data.frame(amount = seq(min(dataset$amount) , max(dataset$amount) , length.out = 100))
+
+#confidence and prediction intervals
+confidence <- predict(model , newdata = data_new , interval = "confidence")
+prediction <- predict(model , newdata = data_new , interval = "prediction")
+
+#combining prediction into one dataframe
+data_new$fit <- confidence[ , "fit"]
+data_new$confidence_low <- confidence[ , "lwr"]
+data_new$confidence_high <- confidence[ , "upr"]
+data_new$prediction_low <- prediction[ , "lwr"]
+data_new$prediction_high <- prediction[ , "upr"]
+
+# Plot with separate lines for each band
+ggplot(dataset, aes(x = amount, y = ret_impress)) +
+  geom_point() +
+  geom_line(data = data_new , aes(y = fit), color = "black", size = 1) +
+  geom_line(data = data_new , aes(y = confidence_low) , linetype = "dashed" , color = "blue") +
+  geom_line(data = data_new , aes(y = confidence_high) , linetype = "dashed" , color = "blue") +
+  geom_line(data = data_new , aes(y = prediction_low) , color = "red") +
+  geom_line(data = data_new , aes(y = prediction_high) , color = "red") +
+  labs(title = "95% Confidence andPrediction" , x = "Amount" , y = "Returned Impression")
+
+```
+
+
+### D. 95% Confidence and Prediction Intervals
+```{r}
+data_mci <- dataset[dataset$firm == "MCI" , ]
+
+confidence_interval <- predict(model , newdata = data_mci , interval = "confidence")
+prediction_interval <- predict(model , newdata = data_mci , interval = "prediction")
+
+print("Confidence Interval: ")
+cat(confidence_interval)
+
+print("Prediction Interval: ")
+cat(prediction_interval)
+```
+
+
+
+
+
+

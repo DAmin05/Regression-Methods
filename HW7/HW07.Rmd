@@ -1,0 +1,64 @@
+---
+title: "<center>HW07</center>"
+author: "<center>Dev Amin</center>"
+date: "<center>2025-06-26</center>"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(faraway)
+library(olsrr)
+
+ridge_data <- read.csv("ridge_data.csv")
+
+#full model
+full_model <- lm(y ~ ., data = ridge_data)
+```
+
+### a. Forward Stepwise Model
+```{r}
+forward_model <- ols_step_forward_p(full_model)
+print("Forward model:")
+print(forward_model)
+```
+
+### b. Backward Stepwise Model
+```{r}
+backward_model <- ols_step_backward_p(full_model)
+print("Backward model")
+print(backward_model)
+```
+
+### c. Bi-directional Stepwise Model
+
+```{r}
+bi_model <- ols_step_both_p(full_model)
+print("Bi-directional model:")
+print(bi_model)
+```
+
+### d. All. possible regression using x1 , x2 , x3 , x4 , x5 , x8
+
+```{r}
+model_subset <- lm(y ~ x1 + x2 + x3 + x4 + x5 + x8, data = ridge_data)
+all_models <- ols_step_all_possible(model_subset)
+print("All Possible Regressions:")
+print(all_models)
+
+k <- ols_step_best_subset(model_subset,print_plot = TRUE)
+k
+
+results_df <- all_models$result
+
+#best model by Adj R2
+best_adjr2_idx <- which.max(results_df$adjr)
+best_adjr2_model <- results_df[best_adjr2_idx, ]
+print("Best model by Adj R2: ")
+print(best_adjr2_model)
+```
+
+### I would select the model9 with predictors x1 x4, because it has the highest adjusted R-squared, meaning it explains the most variation in y, relative to its number of predictors. This makes it a strong candidate for balancing model fit and parsimony.

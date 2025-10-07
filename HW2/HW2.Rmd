@@ -1,0 +1,35 @@
+---
+title: "<center>HW2</center>"
+author: "<center>Dev Amin<c/enter>"
+date: "<center>2025-06-13</center>"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+### Part a.
+```{r}
+library(ggplot2)
+
+B4_data <- read.csv("B4.csv")
+
+model <- lm(y ~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, data = B4_data)
+summary(model)
+
+ggplot(data = B4_data, aes(x = fitted(model), y = y)) + geom_point() + geom_smooth(method = "lm" , se=FALSE) + labs(title = "Actual vs Fitted Selling Price", x = "Fitted Values", y = "Actual Selling Price")
+```
+
+### Part b.
+
+##### The F-test tells us whether the regression model, as a whole, does a good job explaining the selling price. In this case, the p-value is 0.000185, which is way below the standard alpha value 0.05. That means the model is statistically significant overall—we can confidently say that at least one of the variables in the model helps explain differences in selling price. Even though some individual predictors might not seem important on their own, the model taken together clearly adds value.
+
+### Part c.
+##### When we look at the t-tests for each variable in the model, we find that most predictors don’t individually have a strong impact on selling price. The only variable that comes close is x1 (Taxes), which has a p-value of 0.083—just above the 0.05 significance threshold—making it marginally significant. The rest, including x2 (Number of baths), x3 (Lot size), x4 (Living space), x5 (Number of garage stalls), x6 (Number of rooms), x7 (Number of bedrooms), x8 (Age of the home), and x9 (Number of fireplaces), all have high p-values, meaning they don’t contribute much on their own when the other variables are already included in the model. This suggests that while the overall regression model is statistically significant, many of the individual predictors may not be very useful by themselves.
+
+### Part d.
+##### Looking at their individual t-tests, x3 (Lot size) and x4 (Living space) don’t appear to significantly contribute to the model when all the other variables are included. Lot size has a p-value of 0.7654 and living space has a p-value of 0.5423—both well above the standard 0.05 threshold for significance. This means that, after accounting for the effects of other predictors like taxes, number of baths, and home age, neither lot size nor living space explains much additional variation in selling price. Their individual contributions to the model are weak, at least in the context of all nine predictors being used together.
+
+### Part e.
+##### Multicollinearity seems like a real possibility here. Even though the overall regression model is highly significant—with a strong R-squared value and a very low p-value—most of the individual variables, including x3 (Lot size) and x4 (Living space), have high p-values and don’t seem significant on their own. That mismatch is a classic sign of multicollinearity, which happens when the predictors are correlated with each other. When this happens, it becomes hard to isolate the unique effect of each variable, and their standard errors get inflated.
